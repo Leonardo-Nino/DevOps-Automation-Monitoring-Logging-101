@@ -1,0 +1,71 @@
+---
+- name: Actualizar cache de paquetes
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+  tags: common
+
+- name: Instalar paquetes básicos del sistema
+  apt:
+    name: "{{ common_packages }}"
+    state: present
+    update_cache: yes
+  tags: common
+
+- name: Crear usuario devops
+  user:
+    name: "{{ admin_user }}"
+    password: "{{ admin_password }}"
+    groups: sudo
+    shell: /bin/bash
+    create_home: yes
+    append: yes
+  tags: common
+
+- name: Crear directorio SSH para usuario devops
+  file:
+    path: "/home/{{ admin_user }}/.ssh"
+    state: directory
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+    mode: "0700"
+  tags: common
+
+- name: Copiar clave SSH autorizada del usuario vagrant a devops
+  copy:
+    src: "/home/vagrant/.ssh/authorized_keys"
+    dest: "/home/{{ admin_user }}/.ssh/authorized_keys"
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+    mode: "0600"
+    remote_src: yes
+    force: yes
+  tags: common
+
+- name: Configurar umask seguro para devops
+  lineinfile:
+    path: "/home/{{ admin_user }}/.bashrc"
+    line: "umask 027"
+    create: yes
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+  tags: common
+
+- name: Configurar actualizaciones automáticas
+  debconf:
+    name: unattended-upgrades
+    question: unattended-upgrades/enable_auto_updates
+    value: "true"
+    vtype: boolean
+  tags: common
+
+- name: Configurar archivo de actualizaciones automáticas
+  copy:
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Download-Upgradeable-Packages "1";
+      APT::Periodic::AutocleanInterval "7";
+      APT::Periodic::Unattended-Upgrade "1";
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    mode: "0644"
+  tags: common

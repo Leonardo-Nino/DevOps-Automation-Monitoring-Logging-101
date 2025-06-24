@@ -1,0 +1,54 @@
+---
+- name: Hacer backup de configuración SSH original
+  copy:
+    src: /etc/ssh/sshd_config
+    dest: /etc/ssh/sshd_config.backup
+    remote_src: yes
+    force: no
+  tags: ssh
+
+- name: Configurar SSH para mayor seguridad
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+    backup: yes
+  loop:
+    - { regexp: "^#?Protocol", line: "Protocol 2" }
+    - { regexp: "^#?PermitRootLogin", line: "PermitRootLogin no" }
+    - { regexp: "^#?PasswordAuthentication", line: "PasswordAuthentication no" }
+    - {
+        regexp: "^#?ChallengeResponseAuthentication",
+        line: "ChallengeResponseAuthentication no",
+      }
+    - { regexp: "^#?PubkeyAuthentication", line: "PubkeyAuthentication yes" }
+    - {
+        regexp: "^#?AllowUsers",
+        line: "AllowUsers {{ ssh_allow_users }} vagrant",
+      }
+    - { regexp: "^#?MaxAuthTries", line: "MaxAuthTries 4" }
+    - { regexp: "^#?ClientAliveInterval", line: "ClientAliveInterval 300" }
+    - { regexp: "^#?ClientAliveCountMax", line: "ClientAliveCountMax 2" }
+    - { regexp: "^#?PermitEmptyPasswords", line: "PermitEmptyPasswords no" }
+    - { regexp: "^#?StrictModes", line: "StrictModes yes" }
+  notify: restart ssh
+  tags: ssh
+
+- name: Deshabilitar interfaces de red no utilizadas
+  shell: |
+    for interface in $(ip link show | grep -E '^[0-9]+:' | awk -F': ' '{print $2}' | grep -v -E '^(lo|enp0s3|enp0s8)$'); do
+      if [ -d "/sys/class/net/$interface" ]; then
+        echo "Deshabilitando interfaz: $interface"
+        ip link set $interface down 2>/dev/null || true
+      fi
+    done
+  args:
+    executable: /bin/bash
+  tags: security
+
+- name: Verificar configuración SSH
+  command: sshd -T
+  register: sshd_test
+  changed_when: false
+  failed_when: sshd_test.rc != 0
+  tags: ssh
