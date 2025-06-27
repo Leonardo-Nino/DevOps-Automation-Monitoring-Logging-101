@@ -1,44 +1,36 @@
-# Vagrantfile con clave SSH compartida
 Vagrant.configure("2") do |config|
   config.vm.box = "ubuntu/focal64"
-  config.vm.synced_folder ".", "/vagrant", disabled: true
 
-  # Leer la clave pública desde el archivo
-  ssh_pub_key = File.readlines("shared-vagrant-key.pub").first.strip
+  # Define shared SSH key
+  SHARED_KEY = File.read("shared-vagrant-key.pub").strip
 
-  # Web Server
-  config.vm.define "webserver" do |web|
-    web.vm.hostname = "webserver"
-    web.vm.network "private_network", ip: "10.0.50.10"
-    web.vm.network "forwarded_port", guest: 22, host: 3310
-    web.vm.provider "virtualbox" do |vb|
-      vb.memory = "1024"
-      vb.cpus = 1
-    end
-    
-    # Provisioning: Instalar nuestra clave SSH
-    web.vm.provision "shell", inline: <<-SHELL
-      echo "Agregando clave SSH personalizada..."
-      echo "#{ssh_pub_key}" >> /home/vagrant/.ssh/authorized_keys
-      echo "Clave agregada correctamente"
+  def configure_vm(vm_config, hostname, ip)
+    vm_config.vm.hostname = hostname
+    vm_config.vm.network "private_network", ip: ip
+    vm_config.vm.provision "shell", inline: <<-SHELL
+      useradd -m -s /bin/bash devops || true
+      mkdir -p /home/devops/.ssh
+      echo "#{SHARED_KEY}" > /home/devops/.ssh/authorized_keys
+      chmod 700 /home/devops/.ssh
+      chmod 600 /home/devops/.ssh/authorized_keys
+      chown -R devops:devops /home/devops/.ssh
+      usermod -aG sudo devops
     SHELL
   end
-  
-  # Database Server  
-  config.vm.define "dbserver" do |db|
-    db.vm.hostname = "dbserver"
-    db.vm.network "private_network", ip: "10.0.50.20"
-    db.vm.network "forwarded_port", guest: 22, host: 3320
-    db.vm.provider "virtualbox" do |vb|
-      vb.memory = "1024"
-      vb.cpus = 1
-    end
-    
-    # Provisioning: Instalar nuestra clave SSH
-    db.vm.provision "shell", inline: <<-SHELL
-      echo "Agregando clave SSH personalizada..."
-      echo "#{ssh_pub_key}" >> /home/vagrant/.ssh/authorized_keys
-      echo "Clave agregada correctamente"
-    SHELL
+
+  config.vm.define "loadbalancer" do |lb|
+    configure_vm(lb, "loadbalancer", "10.20.30.10")
+  end
+
+  config.vm.define "appserver" do |app|
+    configure_vm(app, "appserver", "10.20.30.20")
+  end
+
+  config.vm.define "webserver1" do |web1|
+    configure_vm(web1, "webserver1", "10.20.30.31")
+  end
+
+  config.vm.define "webserver2" do |web2|
+    configure_vm(web2, "webserver2", "10.20.30.32")
   end
 end
