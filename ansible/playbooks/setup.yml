@@ -1,0 +1,6 @@
+- name: Configure base system and monitoring
+  hosts: all
+  become: true
+  roles:
+    - common
+    - netdata

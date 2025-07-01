@@ -1,7 +1,0 @@
-- name: Configurar seguridad básica en todos los servidores
-  hosts: all
-  become: true
-  roles:
-    - common
-    - security
-    - firewall

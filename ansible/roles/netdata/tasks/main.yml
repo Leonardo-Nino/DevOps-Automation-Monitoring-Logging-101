@@ -1,0 +1,18 @@
+- name: Ensure curl is installed
+  apt:
+    name: curl
+    state: present
+    update_cache: yes
+
+- name: install netdata
+  shell: |
+    curl https://get.netdata.cloud/kickstart.sh > /tmp/netdata-kickstart.sh
+    sh /tmp/netdata-kickstart.sh --dont-wait
+  args:
+    executable: /bin/bash
+
+- name: Allow Netdata port on UFW
+  ufw:
+    rule: allow
+    port: 19999
+    proto: tcp
