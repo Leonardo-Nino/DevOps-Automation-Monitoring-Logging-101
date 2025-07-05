@@ -4,3 +4,20 @@
   roles:
     - common
     - netdata
+
+- name: Deploy backend
+  hosts: appserver
+  become: true
+  roles:
+    - appserver
+
+- name: Deploy frontends
+  hosts: webservers
+  become: true
+  roles:
+    - webserver
+- name: Configure load balancer
+  hosts: loadbalancer
+  become: true
+  roles:
+    - loadbalancer

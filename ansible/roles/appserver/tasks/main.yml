@@ -1,0 +1,15 @@
+- name: Clone repository
+  git:
+    repo: "https://leonardonino:b083422a5d8180a9c43e0ee150620ec284d16748@gitea.kood.tech/leonardonino/infrastructure-insight.git"
+    dest: /home/devops/infrastructure-insight
+    version: main
+    force: yes
+  become: true
+  become_user: devops
+
+- name: Run  backend conteiner with Docker compose
+  community.docker.docker_compose_v2:
+    project_src: /home/devops/infrastructure-insight/backend
+    state: present
+  become: true
+  become_user: devops

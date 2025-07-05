@@ -83,7 +83,7 @@ if (-not $SkipConfig) {
 
 
 # Cleanup old SSH known_hosts entries to avoid key mismatch issues
-Write-Host "`n🔐 Cleaning up old SSH host keys from known_hosts..." -ForegroundColor Yellow
+Write-Host "`n Cleaning up old SSH host keys from known_hosts..." -ForegroundColor Yellow
 $vmIps = @("10.20.30.10", "10.20.30.20", "10.20.30.31", "10.20.30.32")
 foreach ($ip in $vmIps) {
     Invoke-WSLCommand "ssh-keygen -R $ip"

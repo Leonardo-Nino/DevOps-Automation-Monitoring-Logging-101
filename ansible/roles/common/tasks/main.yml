@@ -111,5 +111,49 @@
     state: present
     update_cache: yes
 
-- name: Reconfigure unattended-upgrades
-  command: dpkg-reconfigure -f noninteractive unattended-upgrades
+#- name: Reconfigure unattended-upgrades
+# command: dpkg-reconfigure -f noninteractive unattended-upgrades
+
+- name: Install git
+  apt:
+    name:
+      - git
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - software-properties-common
+      - gnupg
+      - gpg
+    state: present
+    update_cache: yes
+
+- name: Add Docker GPG key
+  shell: curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+  args:
+    creates: /usr/share/keyrings/docker-archive-keyring.gpg
+
+- name: Add Docker repository
+  apt_repository:
+    repo: "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
+    filename: docker
+    state: present
+- name: Install Docker packages
+  apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+    state: present
+    update_cache: yes
+
+- name: Add devops user to Docker group
+  user:
+    name: devops
+    group: docker
+    append: yes
+
+- name: Create network for docker containers
+  shell: docker network create app-network
+  register: network_output
+  failed_when: "'already exists' not in network_output.stderr and network_output.rc != 0"
+  changed_when: "'already exists' not in network_output.stderr"
