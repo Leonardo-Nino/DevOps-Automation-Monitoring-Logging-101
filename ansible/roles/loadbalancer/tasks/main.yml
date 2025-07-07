@@ -2,7 +2,7 @@
   git:
     repo: "https://leonardonino:b083422a5d8180a9c43e0ee150620ec284d16748@gitea.kood.tech/leonardonino/infrastructure-insight.git"
     dest: /home/devops/infrastructure-insight
-    version: loadbalancer
+    version: "{{ branch }}"
     force: yes
   become: true
   become_user: devops
@@ -12,4 +12,3 @@
     project_src: /home/devops/infrastructure-insight/loadbalancer
     state: present
   become: true
-  become_user: devops

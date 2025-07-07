@@ -12,4 +12,3 @@
     project_src: /home/devops/infrastructure-insight/backend
     state: present
   become: true
-  become_user: devops

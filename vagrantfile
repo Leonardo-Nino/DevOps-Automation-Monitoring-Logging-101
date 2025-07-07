@@ -16,22 +16,29 @@ Vagrant.configure("2") do |config|
       chmod 600 /home/devops/.ssh/authorized_keys
       chown -R devops:devops /home/devops/.ssh
       usermod -aG sudo devops
+
+      echo "devops ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/90-devops
+      chmod 440 /etc/sudoers.d/90-devops
     SHELL
   end
 
   config.vm.define "loadbalancer" do |lb|
     configure_vm(lb, "loadbalancer", "10.20.30.10")
+    lb.vm.network "forwarded_port", guest: 22, host: 2210, id: "ssh"
   end
 
   config.vm.define "appserver" do |app|
     configure_vm(app, "appserver", "10.20.30.20")
+    app.vm.network "forwarded_port", guest: 22, host: 2220, id: "ssh"
   end
 
   config.vm.define "webserver1" do |web1|
     configure_vm(web1, "webserver1", "10.20.30.31")
+    web1.vm.network "forwarded_port", guest: 22, host: 2231, id: "ssh"
   end
 
   config.vm.define "webserver2" do |web2|
     configure_vm(web2, "webserver2", "10.20.30.32")
+    web2.vm.network "forwarded_port", guest: 22, host: 2232, id: "ssh"
   end
 end
