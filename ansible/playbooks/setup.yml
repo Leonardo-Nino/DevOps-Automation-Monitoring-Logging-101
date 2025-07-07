@@ -21,3 +21,9 @@
   become: true
   roles:
     - loadbalancer
+
+- name: Configure Jenkins
+  hosts: jenkins
+  become: true
+  roles:
+    - jenkins

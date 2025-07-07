@@ -1,0 +1,73 @@
+---
+- name: Install Java 11
+  apt:
+    name: openjdk-11-jdk
+    state: present
+    update_cache: yes
+
+- name: Ensure Jenkins directory exists
+  file:
+    path: /usr/share/jenkins
+    state: directory
+    owner: devops
+    group: devops
+    mode: "0755"
+
+- name: Download Jenkins WAR manually
+  get_url:
+    url: https://get.jenkins.io/war-stable/2.440.1/jenkins.war
+    dest: /usr/share/jenkins/jenkins.war
+    mode: "0755"
+    owner: devops
+    group: devops
+
+- name: Create systemd service for Jenkins (custom port 8090)
+  copy:
+    dest: /etc/systemd/system/jenkins-custom.service
+    content: |
+      [Unit]
+      Description=Jenkins Manual WAR Service
+      After=network.target
+
+      [Service]
+      Type=simple
+      User=devops
+      WorkingDirectory=/usr/share/jenkins
+      ExecStart=/usr/bin/java -jar /usr/share/jenkins/jenkins.war --httpPort=8090 --httpListenAddress=0.0.0.0
+      Restart=always
+
+      [Install]
+      WantedBy=multi-user.target
+  notify: Reload systemd
+
+- name: Enable and start Jenkins custom service
+  systemd:
+    name: jenkins-custom
+    enabled: yes
+    state: started
+
+- name: Allow Jenkins port 8090 through UFW
+  ufw:
+    rule: allow
+    port: 8090
+    proto: tcp
+
+- name: Wait for Jenkins to be available on port 8090
+  wait_for:
+    host: 127.0.0.1
+    port: 8090
+    timeout: 60
+
+- name: Wait for initial Jenkins admin password file
+  wait_for:
+    path: /home/devops/.jenkins/secrets/initialAdminPassword
+    timeout: 90
+
+- name: Print Jenkins initial admin password
+  command: cat /home/devops/.jenkins/secrets/initialAdminPassword
+  register: jenkins_password
+  changed_when: false
+
+- name: Show Jenkins initial admin password
+  debug:
+    msg: "Initial Jenkins password: {{ jenkins_password.stdout }}"
