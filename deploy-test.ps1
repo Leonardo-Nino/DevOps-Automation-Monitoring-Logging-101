@@ -8,7 +8,7 @@ param(
     [switch]$Destroy
 )
 
-Write-Host "AUTOMATION ALCHEMY - FULL SETUP TEST" -ForegroundColor Magenta
+Write-Host "AUTOMATION ALCHEMY - FULL SETUP " -ForegroundColor Magenta
 Write-Host "=====================================" -ForegroundColor Magenta
 
 $ProjectRoot = $PSScriptRoot
@@ -62,27 +62,6 @@ function Install-WSLDependencies {
     }
 }
 
-# function Wait-For-SSH {
-#     param([string]$TargetIP)
-
-#     Write-Host "Waiting for SSH on $TargetIP..." -ForegroundColor Yellow
-#     $maxTries = 15
-#     $tries = 0
-
-#     while ($tries -lt $maxTries) {
-#         try {
-#             Invoke-WSLCommand "ssh -o BatchMode=yes -o ConnectTimeout=2 devops@$TargetIP exit"
-#             Write-Host "$TargetIP is reachable via SSH" -ForegroundColor Green
-#             return
-#         } catch {
-#             Start-Sleep -Seconds 5
-#             $tries++
-#         }
-#     }
-
-#     Write-Error "SSH still not available on $TargetIP after $maxTries attempts"
-# }
-
 if ($Destroy) {
     Write-Host "Destroying VMs..." -ForegroundColor Red
     cd $VagrantPath
@@ -99,12 +78,6 @@ if (-not $SkipVMs) {
 Install-WSLDependencies
 
 if (-not $SkipConfig) {
-     # Wait for all VMs to be reachable via SSH
-    # $vmIps = @("10.20.30.10", "10.20.30.20", "10.20.30.31", "10.20.30.32")
-    # foreach ($ip in $vmIps) {
-    #     Wait-For-SSH -TargetIP $ip
-    # }
-
 
     Write-Host "`n Running Ansible playbook..." -ForegroundColor Green
 
