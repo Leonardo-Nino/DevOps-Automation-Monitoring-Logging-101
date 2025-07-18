@@ -63,6 +63,35 @@
     dest: /home/devops/jenkins-casc/jenkins.yml
     owner: devops
     group: devops
+- name: Ensure jobs directory exists in SeedJob workspace
+  file:
+    path: /home/devops/.jenkins/jobs/SeedJob/workspace/jobs
+    state: directory
+    owner: devops
+    group: devops
+    mode: "0755"
+
+- name: Copy script 'multipass.groovy'
+  copy:
+    src: multipass.groovy
+    dest: /home/devops/.jenkins/jobs/SeedJob/workspace/jobs
+    owner: devops
+    group: devops
+- name: Ensure Jenkins init.groovy.d directory exists
+  file:
+    path: /home/devops/.jenkins/init.groovy.d
+    state: directory
+    owner: devops
+    group: devops
+    mode: "0755"
+
+- name: Copy seedjob-runner.groovy to init.groovy.d
+  copy:
+    src: seedjob-runner.groovy
+    dest: /home/devops/.jenkins/init.groovy.d/seedjob-runner.groovy
+    owner: devops
+    group: devops
+    mode: "0644"
 
 - name: Allow Jenkins port 8090 through UFW
   ufw:
