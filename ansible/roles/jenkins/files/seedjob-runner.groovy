@@ -1,5 +1,12 @@
 import jenkins.model.*
 import hudson.model.*
+import javaposse.jobdsl.plugin.GlobalJobDslSecurityConfiguration
+import jenkins.model.GlobalConfiguration
+
+GlobalConfiguration.all()
+    .get(GlobalJobDslSecurityConfiguration.class)
+    .setUseScriptSecurity(false)
+
 
 println "--> Triggering SeedJob on Jenkins startup..."
 

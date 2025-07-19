@@ -1,6 +1,7 @@
 - name: Ensure devops user exists
   user:
     name: devops
+    group: devops
     groups: sudo
     append: yes
     shell: /bin/bash
@@ -149,7 +150,7 @@
 - name: Add devops user to Docker group
   user:
     name: devops
-    group: docker
+    groups: docker
     append: yes
 
 - name: Create network for docker containers
@@ -157,3 +158,11 @@
   register: network_output
   failed_when: "'already exists' not in network_output.stderr and network_output.rc != 0"
   changed_when: "'already exists' not in network_output.stderr"
+
+- name: Require password for sudo
+  lineinfile:
+    path: /etc/sudoers
+    state: present
+    insertafter: EOF
+    line: "devops ALL=(ALL) PASSWD: VISUDO_ONLY"
+    validate: "visudo -cf %s"
