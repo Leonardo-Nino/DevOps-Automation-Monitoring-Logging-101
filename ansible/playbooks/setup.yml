@@ -1,28 +1,28 @@
-- name: Configure base system and monitoring
+- name: Configure base system and monitoring ALL servers
   hosts: all
   become: true
   roles:
     - common
     - netdata
 
-- name: Deploy backend
+- name: Deploy backend server
   hosts: appserver
   become: true
   roles:
     - appserver
 
-- name: Deploy frontends
+- name: Deploy frontends server
   hosts: webservers
   become: true
   roles:
     - webserver
-- name: Configure load balancer
+- name: Configure load balancer Server
   hosts: loadbalancer
   become: true
   roles:
     - loadbalancer
 
-- name: Configure Jenkins
+- name: Configure Jenkins Server
   hosts: jenkins
   become: true
   roles:

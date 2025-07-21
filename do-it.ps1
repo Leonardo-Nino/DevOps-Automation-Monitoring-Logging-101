@@ -8,6 +8,8 @@ param(
     [switch]$Destroy
 )
 
+$startTime = Get-Date
+
 Write-Host "AUTOMATION ALCHEMY - FULL SETUP " -ForegroundColor Magenta
 Write-Host "=====================================" -ForegroundColor Magenta
 
@@ -72,7 +74,7 @@ if ($Destroy) {
 if (-not $SkipVMs) {
     Write-Host "Bringing up VMs..." -ForegroundColor Cyan
     cd $VagrantPath
-    vagrant up
+    vagrant up --no-parallel
 }
 
 Install-WSLDependencies
@@ -96,13 +98,7 @@ $vmIps = @("10.20.30.10", "10.20.30.20", "10.20.30.31", "10.20.30.32","10.20.30.
 foreach ($ip in $vmIps) {
     Invoke-WSLCommand "ssh-keygen -R $ip"
 }
-
-$windowsKnownHosts = " C:\Users\leona\.ssh\known_hosts
-if (Test-Path $windowsKnownHosts) {
-    foreach ($ip in $vmIps) {
-        Write-Host "Removing $ip from Windows known_hosts..." -ForegroundColor Gray
-        & ssh-keygen.exe -R $ip -f $windowsKnownHosts | Out-Null
-    }
-}
-
+$endTime = Get-Date
+$duration = $endTime - $startTime
+Write-Host "`n Setup completed in $($duration.TotalMinutes)m $($duration.Seconds)s." -ForegroundColor Cyan
 Write-Host "`n Done." -ForegroundColor Green

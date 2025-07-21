@@ -6,7 +6,8 @@
     append: yes
     shell: /bin/bash
     create_home: true
-- name: set authorized key for devops user
+
+- name: Set authorized key for devops user
   authorized_key:
     user: devops
     state: present
@@ -112,8 +113,8 @@
     state: present
     update_cache: yes
 
-#- name: Reconfigure unattended-upgrades
-# command: dpkg-reconfigure -f noninteractive unattended-upgrades
+- name: Reconfigure unattended-upgrades (automatic security updates)
+  command: dpkg-reconfigure -f noninteractive unattended-upgrades
 
 - name: Install git
   apt:

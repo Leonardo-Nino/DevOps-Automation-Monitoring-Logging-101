@@ -123,6 +123,12 @@
   args:
     creates: /home/devops/.local/bin/ansible
 
+- name: Ensure Ansible Docker collection is installed
+  become_user: devops
+  shell: /home/devops/.local/bin/ansible-galaxy collection install community.docker --upgrade
+  args:
+    creates: /home/devops/.ansible/collections/ansible_collections/community/docker
+
 - name: Add ~/.local/bin to PATH for devops user
   lineinfile:
     path: /home/devops/.bashrc

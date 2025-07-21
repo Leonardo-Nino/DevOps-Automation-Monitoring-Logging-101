@@ -1,3 +1,10 @@
+- name: Allow internal traffic on port 8000 from LAN
+  ufw:
+    rule: allow
+    proto: tcp
+    from_ip: 10.20.30.0/24
+    port: 8000
+
 - name: Clone repository
   git:
     repo: "https://leonardonino:b083422a5d8180a9c43e0ee150620ec284d16748@gitea.kood.tech/leonardonino/infrastructure-insight.git"

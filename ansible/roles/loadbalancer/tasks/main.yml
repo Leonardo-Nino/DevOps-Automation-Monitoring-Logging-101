@@ -1,3 +1,16 @@
+- name: Allow HTTP traffic
+  ufw:
+    rule: allow
+    proto: tcp
+    from_ip: 10.20.30.10
+    port: 80
+
+- name: Allow HTTP traffic
+  ufw:
+    rule: allow
+    proto: tcp
+    port: 443
+
 - name: Clone load balancer repository
   git:
     repo: "https://leonardonino:b083422a5d8180a9c43e0ee150620ec284d16748@gitea.kood.tech/leonardonino/infrastructure-insight.git"
