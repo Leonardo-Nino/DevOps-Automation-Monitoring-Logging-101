@@ -26,3 +26,21 @@
     project_src: /home/devops/infrastructure-insight/frontend
     state: present
   become: true
+
+- name: Update APT cache
+  apt:
+    update_cache: yes
+
+- name: Upgrade all available security updates now
+  shell: unattended-upgrade -d
+
+- name: Check if a reboot is required
+  stat:
+    path: /var/run/reboot-required
+  register: reboot_required
+
+- name: Reboot the server if needed
+  reboot:
+    msg: "Reboot triggered by security updates"
+    pre_reboot_delay: 5
+  when: reboot_required.stat.exists

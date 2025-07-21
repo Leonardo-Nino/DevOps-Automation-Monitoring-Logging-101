@@ -165,5 +165,5 @@
     path: /etc/sudoers
     state: present
     insertafter: EOF
-    line: "devops ALL=(ALL) PASSWD: VISUDO_ONLY"
+    line: "devops ALL=(ALL) PASSWD: /usr/sbin/visudo"
     validate: "visudo -cf %s"
