@@ -151,7 +151,7 @@
 - name: Add devops user to Docker group
   user:
     name: devops
-    groups: docker
+    group: docker
     append: yes
 
 - name: Create network for docker containers
