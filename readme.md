@@ -92,6 +92,30 @@ This script allows you to go from zero to fully deployed infrastructure in one s
 - Verbose ---------> Prints internal debug output and resolved WSL paths/commands.
 - Destroy --------> Destroys all VMs and exits. Clean reset of the entire infrastructure.
 
+### Bonus
+
+###### Netdata Monitoring Dashboard
+
+ Access real-time system monitoring and performance insights for the infrastructure using Netdata:
+
+- URL: http://10.20.30.10:19999/
+- Server: Load Balancer (10.20.30.10)
+- Features: CPU, memory, disk I/O, network, system load, and more.
+
+###### Discord Deployment Notifications
+
+Jenkins pipeline includes post-build Discord notifications to keep the team informed:
+
+- Success Message: Sends a green ✅ update with job details after a successful deployment.
+- Failure Message: Sends a red ❌ alert if the deployment fails.
+- Webhook Integration: Uses secure credentials (discord-webhook-url) for safe delivery.
+- Contents Include:
+  -- Pipeline name
+  --Build number
+  --Git branch
+  --Commit hash
+
+
 ```
 Automation_Alchemy/
 ├── ansible/
