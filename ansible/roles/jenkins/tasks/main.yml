@@ -107,7 +107,7 @@
   loop:
     - python3-pip
     - pipx
-    - python3.8-venv
+    - python3-venv
 
 - name: Ensure ~/.local/bin directory exists
   file:
@@ -117,15 +117,15 @@
     owner: devops
     group: devops
 
-- name: Install Ansible using pip (for Jenkins jobs to run)
+- name: Install Ansible 11.6.0 using pipx (python -m safe path)
   become_user: devops
-  shell: python3 -m pip install --user "ansible>=6.0.0"
+  shell: python3 -m pipx install  "ansible==9.6.1"
   args:
-    creates: /home/devops/.local/bin/ansible
+    creates: /home/devops/.local/pipx/venvs/ansible/bin/ansible
 
 - name: Ensure Ansible Docker collection is installed
   become_user: devops
-  shell: /home/devops/.local/bin/ansible-galaxy collection install community.docker --upgrade
+  shell: /home/devops/.local/pipx/venvs/ansible/bin/ansible-galaxy collection install community.docker --upgrade
   args:
     creates: /home/devops/.ansible/collections/ansible_collections/community/docker
 
@@ -162,19 +162,3 @@
   systemd:
     name: jenkins-custom
     state: restarted
-
-    # - name: Wait for Jenkins to be available on port 8090
-#   wait_for:
-#     host: 127.0.0.1
-#     port: 8090
-#     timeout: 60
-
-# - name: Show initial password if not using JCasC
-#   command: cat /home/devops/.jenkins/secrets/initialAdminPassword
-#   register: jenkins_password
-#   changed_when: false
-#   ignore_errors: true
-
-# - name: Debug Jenkins password (if any)
-#   debug:
-#     msg: "Initial Jenkins password: {{ jenkins_password.stdout | default('Set by JCasC') }}"

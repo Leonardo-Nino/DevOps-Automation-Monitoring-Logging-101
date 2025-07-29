@@ -1,3 +1,15 @@
+- name: Add hostnames to /etc/hosts
+  become: true
+  lineinfile:
+    path: /etc/hosts
+    line: "{{ item }}"
+    state: present
+  with_items:
+    - "10.20.30.10   loadbalancer"
+    - "10.20.30.20   appserver"
+    - "10.20.30.31   webserver1"
+    - "10.20.30.32   webserver2"
+    - "10.20.30.50   jenkins"
 - name: Ensure devops user exists
   user:
     name: devops

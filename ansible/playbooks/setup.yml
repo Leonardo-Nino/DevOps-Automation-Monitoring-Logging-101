@@ -15,6 +15,7 @@
   become: true
   roles:
     - webserver
+
 - name: Configure load balancer Server
   hosts: loadbalancer
   become: true
