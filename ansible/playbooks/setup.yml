@@ -28,3 +28,9 @@
   become: true
   roles:
     - jenkins
+
+- name: Configure Monitoring Server
+  hosts: monitoring
+  become: true
+  roles:
+    - monitoring
