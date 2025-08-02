@@ -1,0 +1,31 @@
+[server]
+http_port = 3000
+domain = {{ ansible_default_ipv4.address }}
+root_url = http://{{ ansible_default_ipv4.address }}:3000/
+
+[security]
+admin_user = leo
+admin_password = leo
+disable_gravatar = true
+
+[auth]
+disable_login_form = false
+
+[auth.anonymous]
+enabled = true
+org_role = Viewer
+
+[users]
+allow_sign_up = false
+
+[analytics]
+reporting_enabled = false
+check_for_updates = false
+
+[database]
+type = sqlite3
+path = /var/lib/grafana/grafana.db
+
+[log]
+mode = file
+level = info

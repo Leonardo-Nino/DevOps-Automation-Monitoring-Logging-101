@@ -42,6 +42,7 @@ Vagrant.configure("2") do |config|
 
       if machine[:name] == "monitoring"
         vm_config.vm.network "forwarded_port", guest: 9090, host: 9090
+        vm_config.vm.network "forwarded_port", guest: 9100, host: 9100
       end
 
       
