@@ -14,6 +14,11 @@
         static_configs:
           - targets: ["10.20.30.60:9100"]
 
+      - job_name: "appserver"
+        static_configs:
+          - targets: ["10.20.30.20:8000"]
+        metrics_path: /prometheus
+
 - name: Install Node Exporter
   include_role:
     name: prometheus.prometheus.node_exporter
@@ -116,17 +121,3 @@
     - { name: "Node Exporter", url: "http://10.20.30.60:9100/metrics" }
     - { name: "Grafana", url: "http://10.20.30.60:3000/api/health" }
   register: health_checks
-# - name: Display monitoring services info
-#   debug:
-#     msg: |
-#       🎯 Monitoring Stack instalado correctamente!
-#       📊 Grafana: http://{{ ansible_default_ipv4.address }}:3000
-#       🔍 Prometheus: http://{{ ansible_default_ipv4.address }}:9090
-#       📈 Node Exporter: http://{{ ansible_default_ipv4.address }}:9100
-#       👤 Grafana Login: leo / leo
-
-#       🚀 Próximos pasos:
-#       1. Accede a Grafana: http://{{ ansible_default_ipv4.address }}:3000
-#       2. Login con: leo / leo
-#       3. Importa dashboard Node Exporter (ID: 1860)
-#   when: health_checks is succeeded
