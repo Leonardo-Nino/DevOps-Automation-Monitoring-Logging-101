@@ -1,0 +1,5 @@
+- name: Install Node Exporter
+  include_role:
+    name: prometheus.prometheus.node_exporter
+  vars:
+    node_exporter_web_listen_address: "0.0.0.0:9100"

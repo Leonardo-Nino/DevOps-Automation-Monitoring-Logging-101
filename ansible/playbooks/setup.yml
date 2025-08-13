@@ -2,7 +2,8 @@
   hosts: all
   become: true
   roles:
-    - common
+    # - common
+    - node_explorer
 
 - name: Deploy backend server
   hosts: appserver
@@ -21,7 +22,7 @@
   become: true
   roles:
     - loadbalancer
-    - netdata
+    # - netdata
 
 - name: Configure Jenkins Server
   hosts: jenkins
