@@ -1,0 +1,20 @@
+- name: Install BackeBox exporter (collection)
+  include_role:
+    name: prometheus.prometheus.blackbox_exporter
+  vars:
+    blackbox_exporter_version: "0.27.0"
+    blackbox_exporter_web_listen_address: "0.0.0.0:9115"
+    blackbox_exporter_modules:
+      http_2xx:
+        prober: http
+        timeout: 5s
+        http:
+          method: GET
+          valid_status_codes: []
+          preferred_ip_protocol: "ip4"
+
+- name: Allow internal traffic on port 9115
+  ufw:
+    rule: allow
+    port: 9115
+    proto: tcp

@@ -11,31 +11,32 @@
   become: true
   roles:
     - cAdvisor
-    # - appserver
+    - appserver
 
 - name: Deploy frontends server
   hosts: webservers
   become: true
   roles:
     - cAdvisor
-      # - webserver
+    - webserver
 
 - name: Configure load balancer Server
   hosts: loadbalancer
   become: true
   roles:
-    # - loadbalancer
-    - cAdvisor ##not working yet not docker?
-    # - netdata
+    - loadbalancer
+    - cAdvisor
+    - netdata
 
-# - name: Configure Jenkins Server
-#   hosts: jenkins
-#   become: true
-#   roles:
-#     - jenkins
+- name: Configure Jenkins Server
+  hosts: jenkins
+  become: true
+  roles:
+    - jenkins
 
 - name: Configure Monitoring Server
   hosts: monitoring
   become: true
   roles:
-    - monitoring
+    - Prometheus_install
+    - prometheus_config

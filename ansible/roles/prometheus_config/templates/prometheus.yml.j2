@@ -1,0 +1,5 @@
+global:
+  scrape_interval: {{ prometheus_global.scrape_interval | default('15s') }}
+
+scrape_configs:
+{{ prometheus_scrape_configs | to_nice_yaml(indent=2) | indent(2) }}
