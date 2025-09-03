@@ -38,5 +38,5 @@
   hosts: monitoring
   become: true
   roles:
-    - Prometheus_install
+    # - prometheus_install
     - prometheus_config

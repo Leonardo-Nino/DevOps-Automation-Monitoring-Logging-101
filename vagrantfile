@@ -4,7 +4,7 @@ vms = [
   { name: "webserver1",  ip: "10.20.30.31",port: 2231, memory: 512,  cpus: 1},
   { name: "webserver2",  ip: "10.20.30.32",port: 2232, memory: 512,  cpus: 1},
   { name: "jenkins",     ip: "10.20.30.50",port: 2250, memory: 2048, cpus: 2},
-  { name:"monitoring",   ip: "10.20.30.60",port: 2260, memory: 512,  cpus: 1}
+  { name: "monitoring",  ip: "10.20.30.60",port: 2260, memory: 2048, cpus: 2}
 ]
 
 Vagrant.configure("2") do |config|
@@ -49,7 +49,7 @@ Vagrant.configure("2") do |config|
       vm_config.vm.provider "virtualbox" do |vb|
         vb.memory = machine[:memory]
         vb.cpus = machine[:cpus]
-      end
+      end   
     end
   end
 end  
