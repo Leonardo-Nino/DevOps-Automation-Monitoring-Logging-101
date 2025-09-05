@@ -1,0 +1,140 @@
+- name: Clean APT cache
+  apt:
+    autoclean: yes
+    autoremove: yes
+
+- name: Update APT cache with retries
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+  retries: 5
+  delay: 10
+
+- name: Ensure dependencies for APT over HTTPS
+  apt:
+    name:
+      - apt-transport-https
+      - ca-certificates
+      - gnupg
+      - curl
+    state: present
+
+- name: Download Elastic GPG key (ASCII)
+  ansible.builtin.get_url:
+    url: https://artifacts.elastic.co/GPG-KEY-elasticsearch
+    dest: /usr/share/keyrings/elastic-archive-keyring.asc
+    mode: "0644"
+
+- name: Convert Elastic key to .gpg (dearmor, idempotent)
+  command: >
+    gpg --dearmor
+    -o /usr/share/keyrings/elastic-archive-keyring.gpg
+    /usr/share/keyrings/elastic-archive-keyring.asc
+  args:
+    creates: /usr/share/keyrings/elastic-archive-keyring.gpg
+
+- name: Add Elastic APT repository (8.x)
+  copy:
+    dest: /etc/apt/sources.list.d/elastic-8.x.list
+    mode: "0644"
+    content: |
+      deb [signed-by=/usr/share/keyrings/elastic-archive-keyring.gpg] https://artifacts.elastic.co/packages/8.x/apt stable main
+
+- name: Install Elasticsearch 8.19.3
+  apt:
+    name: "elasticsearch=8.19.3*"
+    state: present
+    update_cache: no
+    allow_downgrade: yes
+
+- name: Set vm.max_map_count (runtime)
+  sysctl:
+    name: vm.max_map_count
+    value: "262144"
+    state: present
+    reload: yes
+
+- name: Ensure vm.max_map_count persists on reboot
+  lineinfile:
+    path: /etc/sysctl.d/99-elasticsearch.conf
+    create: yes
+    mode: "0644"
+    line: "vm.max_map_count=262144"
+
+- name: Configure Elasticsearch (single-node, HTTP sin TLS para lab)
+  copy:
+    dest: /etc/elasticsearch/elasticsearch.yml
+    owner: elasticsearch
+    group: elasticsearch
+    mode: "0660"
+    content: |
+      cluster.name: "sherlock-logs"
+      node.name: "es-monitoring-01"
+
+      # Explicitly set paths
+      path.data: /var/lib/elasticsearch
+      path.logs: /var/log/elasticsearch
+
+      discovery.type: "single-node"
+      network.host: "0.0.0.0"
+      http.port: 9200
+
+      # Security disabled for lab environment (no TLS, no auth)
+      xpack.security.enabled: false
+      xpack.security.http.ssl.enabled: false
+      xpack.security.transport.ssl.enabled: false
+  notify: restart elasticsearch
+
+- name: Ensure Elasticsearch directories exist with correct ownership
+  file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: elasticsearch
+    group: elasticsearch
+    mode: "{{ item.mode }}"
+    recurse: yes
+  loop:
+    - { path: "/var/lib/elasticsearch", mode: "0755" }
+    - { path: "/var/log/elasticsearch", mode: "0755" }
+    - { path: "/etc/elasticsearch", mode: "0750" }
+
+- name: Set JVM heap size
+  copy:
+    dest: /etc/elasticsearch/jvm.options.d/heap.options
+    mode: "0660"
+    content: |
+      -Xms512m
+      -Xmx512m
+  notify: restart elasticsearch
+
+- name: Allow ES HTTP from lab subnet
+  ufw:
+    rule: allow
+    proto: tcp
+    port: "9200"
+    src: "10.20.30.0/24"
+
+- name: Reload systemd daemon
+  systemd:
+    daemon_reload: yes
+
+- name: Enable and start Elasticsearch
+  systemd:
+    name: elasticsearch
+    enabled: yes
+    state: started
+
+- name: Wait for Elasticsearch to start
+  wait_for:
+    host: "{{ ansible_default_ipv4.address | default('127.0.0.1') }}"
+    port: 9200
+    delay: 5
+    timeout: 60
+
+- name: Test Elasticsearch health
+  uri:
+    url: "http://{{ ansible_default_ipv4.address | default('127.0.0.1') }}:9200/_cluster/health"
+  register: es_health
+
+- debug:
+    var: es_health.json

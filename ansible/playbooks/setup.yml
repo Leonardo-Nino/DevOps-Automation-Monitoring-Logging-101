@@ -38,5 +38,4 @@
   hosts: monitoring
   become: true
   roles:
-    # - prometheus_install
-    - prometheus_config
+    - elasticsearch
