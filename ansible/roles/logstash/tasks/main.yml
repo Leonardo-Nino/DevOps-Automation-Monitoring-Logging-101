@@ -1,0 +1,132 @@
+# --- Cleanup any previous Elastic repos ---
+- name: Remove legacy Elastic repo files
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/apt/sources.list.d/elastic-9.x.list
+    - /etc/apt/sources.list.d/elastic-8.x.list
+    - /etc/apt/sources.list.d/elasticsearch-8.x.list
+    - /etc/apt/sources.list.d/elasticsearch-9.x.list
+
+- name: Remove any artifacts.elastic.co lines from /etc/apt/sources.list
+  ansible.builtin.lineinfile:
+    path: /etc/apt/sources.list
+    regexp: '^.*artifacts\.elastic\.co/.*$'
+    state: absent
+
+# --- APT prerequisites ---
+- name: Ensure HTTPS apt prerequisites
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - gnupg
+    state: present
+
+# --- Install Elastic key as keyring & add repo with signed-by ---
+- name: Download Elastic ASCII key
+  ansible.builtin.get_url:
+    url: https://artifacts.elastic.co/GPG-KEY-elasticsearch
+    dest: /tmp/elastic.asc
+    mode: "0644"
+
+- name: Convert Elastic ASCII key to keyring
+  ansible.builtin.command: >
+    gpg --dearmor -o /usr/share/keyrings/elastic-keyring.gpg /tmp/elastic.asc
+  args:
+    creates: /usr/share/keyrings/elastic-keyring.gpg
+
+- name: Add Elastic APT repository (8.x) with signed-by (no auto-update)
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/elastic-keyring.gpg] https://artifacts.elastic.co/packages/8.x/apt stable main"
+    filename: "elastic-8.x"
+    state: present
+    update_cache: no
+
+# --- Harden apt to use IPv4 (workaround for flaky IPv6) ---
+- name: Force APT to use IPv4
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/99force-ipv4
+    content: |
+      Acquire::ForceIPv4 "true";
+    owner: root
+    group: root
+    mode: "0644"
+
+# --- Controlled apt update with retries ---
+- name: Update apt cache (debug-friendly, with retries)
+  ansible.builtin.command: apt-get -o Debug::Acquire::https=true update
+  register: apt_update_cmd
+  changed_when: false
+  until: apt_update_cmd.rc == 0
+  retries: 5
+  delay: 5
+
+# --- Install Logstash ---
+- name: Install Logstash
+  ansible.builtin.apt:
+    name: logstash
+    state: present
+
+# Basic configuration files for Logstash
+- name: Deploy /etc/logstash/logstash.yml
+  template:
+    src: "logstash.yml.j2"
+    dest: "/etc/logstash/logstash.yml"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Validate and restart Logstash
+
+# Define pipeleines
+- name: Deploy /etc/logstash/pipelines.yml
+  template:
+    src: "pipelines.yml.j2"
+    dest: "/etc/logstash/pipelines.yml"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Validate and restart Logstash
+
+# Mininum pippelines: Beats (5044) -> Elasticsearch
+- name: Ensure conf.d directory exists
+  file:
+    path: /etc/logstash/conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy minimal beats -> elasticsearch pipeline
+  template:
+    src: "00-beats-to-es.conf.j2"
+    dest: "/etc/logstash/conf.d/00-beats-to-es.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Validate and restart Logstash
+#  Allow firewall ports (ufw)
+- name: Allow Beats input (5044/tcp) from {{ allow_beats_cidr }}
+  when: logstash_configure_ufw
+  ufw:
+    rule: allow
+    port: "5044"
+    proto: tcp
+    src: "{{ allow_beats_cidr }}"
+
+- name: Allow Logstash HTTP API (9600/tcp) from {{ allow_beats_cidr }}
+  when: logstash_configure_ufw
+  ufw:
+    rule: allow
+    port: "9600"
+    proto: tcp
+    src: "{{ allow_beats_cidr }}"
+
+#  Enable and start service
+- name: Enable and start logstash service
+  systemd:
+    name: logstash
+    enabled: true
+    state: started
+    daemon_reload: true

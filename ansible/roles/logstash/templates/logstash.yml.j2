@@ -1,0 +1,13 @@
+# Main Logstash configuration file.
+# Keep it short: only essential settings and HTTP API for health checks.
+
+path.data: /var/lib/logstash      # Directory where Logstash stores persistent data (e.g. queue, state)
+path.logs: /var/log/logstash      # Directory for Logstash logs
+
+# Monitoring/diagnostic HTTP API (port 9600 by default)
+http.host: "{{ logstash_http_host }}"
+
+# Default pipeline settings (can be tuned later if needed)
+pipeline.ordered: auto            # Ensures events are processed in order when possible
+# pipeline.workers:               # Number of pipeline workers; defaults to CPU cores
+# pipeline.batch.size:            # Number of events processed in a batch

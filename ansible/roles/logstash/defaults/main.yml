@@ -1,0 +1,19 @@
+# Version mayor to use for Elasticsearch and compatible stack
+elastic_major_version: "8"
+
+# Where is my Elasticsearch cluster?
+es_hosts:
+  - "http://10.20.30.60:9200"
+
+# Credentials for Elasticsearch
+es_username: "elastic"
+es_password: "CHANGE_ME"
+
+# Internal Logstash settings
+allow_beats_cidr: "10.20.30.0/24"
+
+# lisenter host for Logstash HTTP API (default: localhost)
+logstash_http_host: "0.0.0.0"
+
+# Enable UFW rules for Logstash (default: true)
+logstash_configure_ufw: true

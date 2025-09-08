@@ -1,0 +1,22 @@
+# INPUT: Beats (Filebeat/Winlogbeat/Metricbeat) por puerto 5044.
+input {
+  beats {
+    port => 5044
+    # ssl => true
+    # ssl_certificate => "/etc/logstash/certs/logstash.crt"
+    # ssl_key => "/etc/logstash/certs/logstash.key"
+  }
+}
+
+filter {
+}
+output {
+  elasticsearch {
+    hosts    => {{ es_hosts | to_json }}
+    user     => "{{ es_username }}"
+    password => "{{ es_password }}"
+    index    => "logstash-%{+YYYY.MM.dd}"
+  }
+  # Para debug local:
+  # stdout { codec => rubydebug }
+}
