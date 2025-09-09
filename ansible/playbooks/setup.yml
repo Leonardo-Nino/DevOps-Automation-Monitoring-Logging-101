@@ -10,8 +10,7 @@
   hosts: appserver
   become: true
   roles:
-    - cAdvisor
-    - appserver
+    - filebeat
 
 - name: Deploy frontends server
   hosts: webservers

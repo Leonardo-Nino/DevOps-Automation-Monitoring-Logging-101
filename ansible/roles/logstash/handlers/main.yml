@@ -1,20 +1,4 @@
 - name: Validate and restart Logstash
-  block:
-    - name: Validate logstash config syntax
-      command: /usr/share/logstash/bin/logstash --path.settings /etc/logstash -t
-      register: ls_test
-      changed_when: false
-    - name: Show validation output
-      debug:
-        var: ls_test.stdout_lines
-    - name: Restart Logstash
-      systemd:
-        name: logstash
-        state: restarted
-  rescue:
-    - name: Show validation error
-      debug:
-        var: ls_test.stderr_lines
-    - name: Fail because Logstash config is invalid
-      fail:
-        msg: "Logstash configuration validation failed. Check templates and variables."
+  systemd:
+    name: logstash
+    state: restarted

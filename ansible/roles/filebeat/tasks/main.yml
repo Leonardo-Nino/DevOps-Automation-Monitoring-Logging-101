@@ -1,0 +1,63 @@
+- name: Ensure apt prereqs
+  apt:
+    name: [ca-certificates, curl, gnupg]
+    state: present
+
+# Repo Elastic 8.x (keyring con signed-by)
+- name: Install Elastic key (keyring)
+  get_url:
+    url: https://artifacts.elastic.co/GPG-KEY-elasticsearch
+    dest: /tmp/elastic.asc
+    mode: "0644"
+
+- name: Convert Elastic ASCII key to keyring
+  command: >
+    gpg --dearmor -o /usr/share/keyrings/elastic-keyring.gpg /tmp/elastic.asc
+  args:
+    creates: /usr/share/keyrings/elastic-keyring.gpg
+
+- name: Add Elastic 8.x repository
+  apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/elastic-keyring.gpg] https://artifacts.elastic.co/packages/8.x/apt stable main"
+    filename: "elastic-8.x"
+    state: present
+    update_cache: yes
+
+- name: Install Filebeat
+  apt:
+    name: filebeat
+    state: present
+
+# Config mínima: inputs -> Logstash
+- name: Deploy /etc/filebeat/filebeat.yml
+  template:
+    src: filebeat.yml.j2
+    dest: /etc/filebeat/filebeat.yml
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Filebeat
+
+# (Opcitional) Enable system module for syslog and auth logs
+- name: Enable system module
+  command: filebeat modules enable system
+  when: enable_system_module
+  register: modout
+  changed_when: "'Enabled system' in modout.stdout or 'already enabled' not in modout.stdout"
+
+# Validación (te avisa si hay errores de YAML)
+# - name: Test Filebeat config
+#   command: filebeat test config -e
+#   register: fb_test
+#   changed_when: false
+
+# - name: Show config test output
+#   debug:
+#     var: fb_test.stdout_lines
+
+# Run Filebeat
+- name: Enable and start Filebeat
+  systemd:
+    name: filebeat
+    enabled: true
+    state: started

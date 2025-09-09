@@ -1,0 +1,10 @@
+logstash_hosts:
+  - "10.20.30.60:5044" # my logstash server
+
+# Paths to monitor (small example with syslog and auth.log)
+filebeat_paths:
+  - "/var/log/syslog"
+  - "/var/log/auth.log"
+
+# enable system module for syslog and auth logs
+enable_system_module: true

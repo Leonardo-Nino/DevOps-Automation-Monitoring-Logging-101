@@ -1,0 +1,29 @@
+# --------- Simple inputs  ----------
+filebeat.inputs:
+  - type: filestream
+    id: syslogs
+    paths:
+{% for p in filebeat_paths %}
+      - {{ p }}
+{% endfor %}
+
+
+filebeat.config.modules:
+  path: ${path.config}/modules.d/*.yml
+  reload.enabled: false
+
+
+
+# --------- Output a Logstash ----------
+output.logstash:
+  hosts: {{ logstash_hosts | to_json }}
+
+# --------- Logging local de Filebeat (útil al debug) ----------
+
+logging.to_files: true
+logging.files:
+  path: /var/log/filebeat
+  name: filebeat
+  keepfiles: 7
+  permissions: 0644
+logging.level: info
