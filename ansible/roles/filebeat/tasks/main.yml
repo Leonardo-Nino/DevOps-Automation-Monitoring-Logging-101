@@ -45,16 +45,6 @@
   register: modout
   changed_when: "'Enabled system' in modout.stdout or 'already enabled' not in modout.stdout"
 
-# Validación (te avisa si hay errores de YAML)
-# - name: Test Filebeat config
-#   command: filebeat test config -e
-#   register: fb_test
-#   changed_when: false
-
-# - name: Show config test output
-#   debug:
-#     var: fb_test.stdout_lines
-
 # Run Filebeat
 - name: Enable and start Filebeat
   systemd:

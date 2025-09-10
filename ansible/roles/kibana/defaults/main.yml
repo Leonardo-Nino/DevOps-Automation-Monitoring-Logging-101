@@ -1,0 +1,6 @@
+kibana_version: "8.x" # usa la rama 8.x del repo Elastic
+kibana_bind_host: "0.0.0.0" # expone en la LAN
+kibana_server_port: 5601
+kibana_public_base_url: "http://10.20.30.60:5601" # opcional, útil para links en alertas
+kibana_locale: "en"
+kibana_extra_settings: {} # mapa extra si necesitás claves adicionales

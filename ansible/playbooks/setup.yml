@@ -37,4 +37,4 @@
   hosts: monitoring
   become: true
   roles:
-    - logstash
+    - kibana

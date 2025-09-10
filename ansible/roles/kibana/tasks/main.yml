@@ -1,0 +1,80 @@
+- name: Remove legacy Elastic repo files
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/apt/sources.list.d/elastic-9.x.list
+    - /etc/apt/sources.list.d/elastic-8.x.list
+    - /etc/apt/sources.list.d/elasticsearch-8.x.list
+    - /etc/apt/sources.list.d/elasticsearch-9.x.list
+  tags: kibana
+
+- name: Remove any artifacts.elastic.co lines from /etc/apt/sources.list
+  ansible.builtin.lineinfile:
+    path: /etc/apt/sources.list
+    regexp: '^.*artifacts\.elastic\.co/.*$'
+    state: absent
+  tags: kibana
+
+- name: Ensure prerequisites
+  apt:
+    name:
+      - apt-transport-https
+      - gnupg
+      - curl
+      - ca-certificates
+    state: present
+  tags: kibana
+
+- name: Remove invalid Elastic GPG key if present
+  ansible.builtin.file:
+    path: /usr/share/keyrings/elastic-keyring.gpg
+    state: absent
+
+- name: Download Elastic GPG key and convert to keyring
+  ansible.builtin.shell: |
+    curl -fsSL https://artifacts.elastic.co/GPG-KEY-elasticsearch | gpg --dearmor -o /usr/share/keyrings/elastic-keyring.gpg
+  args:
+    creates: /usr/share/keyrings/elastic-keyring.gpg
+
+- name: Add Elastic APT repository with signed-by
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/elastic-keyring.gpg] https://artifacts.elastic.co/packages/{{ kibana_version }}/apt stable main"
+    state: present
+    filename: "elastic-{{ kibana_version | regex_replace('\\.', '-') }}"
+    update_cache: no
+  tags: kibana
+
+- name: Install Kibana
+  apt:
+    name: kibana
+    state: present
+    update_cache: yes
+  tags: kibana
+
+- name: Deploy /etc/kibana/kibana.yml
+  template:
+    src: kibana.yml.j2
+    dest: /etc/kibana/kibana.yml
+    owner: root
+    group: kibana
+    mode: "0640"
+  notify: Restart Kibana
+  tags: kibana
+
+- name: Enable and start kibana
+  systemd:
+    name: kibana
+    enabled: true
+    state: started
+  tags: kibana
+
+- name: Allow Kibana in UFW (from allowed CIDRs)
+  ufw:
+    rule: allow
+    proto: tcp
+    port: "{{ kibana_server_port | default(5601) }}"
+    src: "{{ item }}"
+  loop: "{{ ufw_allow_from_cidrs | default([]) }}"
+  when: ufw_allow_from_cidrs is defined and ufw_allow_from_cidrs | length > 0
+  tags: kibana

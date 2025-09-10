@@ -1,3 +1,11 @@
+# --- Kibana (mínimos overrides) ---
+
+kibana_elasticsearch_hosts:
+  - "http://10.20.30.60:9200"
+
+ufw_allow_from_cidrs:
+  - "10.20.30.0/24"
+
 # --- Prometheus global ---
 prometheus_global:
   scrape_interval: "15s"

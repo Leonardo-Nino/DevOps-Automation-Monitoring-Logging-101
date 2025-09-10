@@ -1,0 +1,26 @@
+# Kibana base config
+server.host: "{{ kibana_bind_host }}"
+server.port: {{ kibana_server_port }}
+{{- '\n' -}}
+{{- 'server.publicBaseUrl: "' ~ kibana_public_base_url ~ '"' if kibana_public_base_url is defined and kibana_public_base_url | length > 0 else '' }}
+
+elasticsearch.hosts:
+{% for h in kibana_elasticsearch_hosts %}
+  - "{{ h }}"
+{% endfor %}
+
+# Auth against Elasticsearch (only if provided)
+{% if kibana_elasticsearch_username is defined and kibana_elasticsearch_password is defined %}
+elasticsearch.username: "{{ kibana_elasticsearch_username }}"
+elasticsearch.password: "{{ kibana_elasticsearch_password }}"
+{% endif %}
+
+# Optional locale
+i18n.locale: "{{ kibana_locale | default('en') }}"
+
+# Extra settings passthrough
+{% if kibana_extra_settings is defined %}
+{% for key, val in kibana_extra_settings.items() %}
+{{ key }}: {{ val | to_nice_yaml(indent=0) | trim }}
+{% endfor %}
+{% endif %}
