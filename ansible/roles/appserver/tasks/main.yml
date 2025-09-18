@@ -19,3 +19,29 @@
     project_src: /home/devops/infrastructure-insight/backend
     state: present
   become: true
+- name: Build backend image
+  community.docker.docker_compose_v2:
+    project_src: /home/devops/infrastructure-insight/backend
+    services:
+      - backend
+    build: always
+    state: present
+  become: true
+# - name: Run backend container
+#   community.docker.docker_compose_v2:
+#     project_src: /home/devops/infrastructure-insight/backend
+#     services:
+#       - backend
+#     state: present
+#     restarted: true
+#   become: true
+
+# - name: Remove backend container (down + rm)
+#   community.docker.docker_compose_v2:
+#     project_src: /home/devops/infrastructure-insight/backend
+#     services:
+#       - backend
+#     state: absent
+#     remove_images: all     # elimina la imagen asociada
+#     remove_volumes: false  # cámbialo a true si quieres borrar volúmenes también
+#   become: true

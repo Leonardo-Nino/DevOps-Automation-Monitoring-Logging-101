@@ -7,16 +7,91 @@ input {
     # ssl_key => "/etc/logstash/certs/logstash.key"
   }
 }
-
 filter {
-}
-output {
-  elasticsearch {
-    hosts    => {{ es_hosts | to_json }}
-    user     => "{{ es_username }}"
-    password => "{{ es_password }}"
-    index    => "logstash-%{+YYYY.MM.dd}"
+  # ============  SYSTEM LOGS ============
+  if [log_type] == "system" {
+    
+    # Para syslog
+    if [log_subtype] == "syslog" {
+      grok {
+        match => {
+          "message" => "%{SYSLOGTIMESTAMP:timestamp} %{SYSLOGHOST:hostname} %{PROG:program}(?:\[%{POSINT:pid}\])?: %{GREEDYDATA:log_message}"
+        }
+        tag_on_failure => ["_grokparsefailure_syslog"]
+      }
+      
+      # Extraer severidad
+      if [log_message] {
+        if [log_message] =~ /ERROR|error|Error/ {
+          mutate { add_field => { "severity" => "error" } }
+        } else if [log_message] =~ /WARN|warning|Warning/ {
+          mutate { add_field => { "severity" => "warning" } }
+        } else if [log_message] =~ /INFO|info|Information/ {
+          mutate { add_field => { "severity" => "info" } }
+        } else {
+          mutate { add_field => { "severity" => "debug" } }
+        }
+      }
+    }
+    
+    # For auth logs
+    if [log_subtype] == "auth" {
+      grok {
+        match => {
+          "message" => [
+            # SSH login exitoso
+            "%{SYSLOGTIMESTAMP:timestamp} %{HOSTNAME:hostname} sshd\[%{POSINT:pid}\]: Accepted %{WORD:auth_method} for %{USERNAME:username} from %{IP:source_ip} port %{POSINT:source_port}",
+            # SSH login fallido
+            "%{SYSLOGTIMESTAMP:timestamp} %{HOSTNAME:hostname} sshd\[%{POSINT:pid}\]: Failed %{WORD:auth_method} for %{USERNAME:username} from %{IP:source_ip} port %{POSINT:source_port}",
+            # Sudo
+            "%{SYSLOGTIMESTAMP:timestamp} %{HOSTNAME:hostname} sudo: %{USERNAME:username} : %{GREEDYDATA:sudo_command}",
+            # Fallback
+            "%{GREEDYDATA:log_message}"
+          ]
+        }
+        tag_on_failure => ["_grokparsefailure_auth"]
+      }
+      
+      # Important security events tagging
+      if [message] =~ /Failed|Failure|Invalid user|authentication failure/ {
+        mutate {
+          add_tag => ["security_event", "failed_auth"]
+          add_field => { "severity" => "warning" }
+        }
+      }
+    }
   }
-  # Para debug local:
-  # stdout { codec => rubydebug }
+}
+
+output {
+   if [log_type] == "system" {
+    elasticsearch {
+      hosts => ["http://10.20.30.60:9200"]
+      user => "elastic"
+      password => "CHANGE_ME"
+      index => "system-logs-%{[log_subtype]}-%{+YYYY.MM.dd}"
+    }
+  
+  } else if [log_type] == "docker" {
+    elasticsearch {
+      hosts    => ["http://10.20.30.60:9200"]
+      user     => "elastic"
+      password => "CHANGE_ME"
+      index    => "docker-logs-%{+YYYY.MM.dd}"
+    }
+  } else if [log_type] == "app" {
+    elasticsearch {
+      hosts    => ["http://10.20.30.60:9200"]
+      user     => "elastic"
+      password => "CHANGE_ME"
+      index    => "app-logs-%{+YYYY.MM.dd}"
+    }
+  } else {
+    elasticsearch {
+      hosts    => ["http://10.20.30.60:9200"]
+      user     => "elastic"
+      password => "CHANGE_ME"
+      index    => "misc-logs-test-%{+YYYY.MM.dd}"
+    }
+  }
 }

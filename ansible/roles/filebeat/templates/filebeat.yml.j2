@@ -1,29 +1,148 @@
-# --------- Simple inputs  ----------
+# --------- Inputs ----------
 filebeat.inputs:
   - type: filestream
-    id: syslogs
+    id: system-syslog
+    enabled: true
     paths:
-{% for p in filebeat_paths %}
-      - {{ p }}
-{% endfor %}
+      - /var/log/syslog
+      - /var/log/messages
+    fields:
+      log_type: system
+      log_subtype: syslog
+    fields_under_root: true
+    exclude_lines: ['^#', '^\s*$', 'CRON']
+    include_lines: ['ERROR', 'WARNING', 'CRITICAL', 'ALERT', 'EMERGENCY', 'error', 'warn', 'fail', 'panic']
+    processors:
+      - add_host_metadata: ~
 
+  - type: filestream
+    id: system-auth
+    enabled: true
+    paths:
+      - /var/log/auth.log
+      - /var/log/secure
+    fields:
+      log_type: system
+      log_subtype: auth
+    fields_under_root: true
+    include_lines: ['sshd', 'sudo', 'su:', 'authentication', 'password']
+    processors:
+      - add_host_metadata: ~
 
-filebeat.config.modules:
-  path: ${path.config}/modules.d/*.yml
-  reload.enabled: false
+  - type: filestream
+    id: system-kernel
+    enabled: true
+    paths:
+      - /var/log/dmesg
+      - /var/log/kern.log
+    fields:
+      log_type: system
+      log_subtype: kernel
+    fields_under_root: true
+    include_lines: ['error', 'fail', 'warning', 'critical', 'panic', 'emergency']
 
+  # Application logs (stdout/stderr de tu backend Go en Docker)
+  - type: filestream
+    id: app-logs
+    paths:
+      - /var/lib/docker/containers/*/*-json.log
+    parsers:
+      - ndjson:
+          keys_under_root: true
+          overwrite_keys: true
+          add_error_key: true
+    fields:
+      log_type: app
+    fields_under_root: true
+    processors:
+      - add_docker_metadata:
+          host: "unix:///var/run/docker.sock"
+      - drop_event:
+          when:
+            not:
+              contains:
+                container.name: "backend-backend-1"
 
+      
+
+  # Docker logs (todos los contenedores)
+  - type: filestream
+    id: docker-logs
+    paths:
+      - /var/lib/docker/containers/*/*-json.log
+    parsers:
+      - ndjson:
+          keys_under_root: true
+          overwrite_keys: true
+          add_error_key: true
+    fields:
+      log_type: docker
+    fields_under_root: true
+    processors:
+      - add_docker_metadata:
+          host: "unix:///var/run/docker.sock"
+      # for logs type: Request: GET /metrics from 10.20.30.60:39792 -> 200 (duration: 0.0007)
+      - dissect:
+          tokenizer: "Request: %{http.method} %{http.url} from %{client.ip}:%{client.port} -> %{http.status} (duration: %{http.duration})"
+          field: "log"
+          target_prefix: ""
+          ignore_failure: true
+
+      # for logs type: 2025/09/18 10:32:07 Request: GET /prometheus -> 200 (0.0010s)
+                                
+      - dissect:
+          tokenizer: "%{ts}Request: %{http.method} %{http.url} -> %{http.status} %{http.duration}"
+          field: "log"
+          target_prefix: ""
+          ignore_failure: true
+
+      # Normalizar duration quitando la 's'
+      - script:
+          lang: javascript
+          source: >
+            function process(event) {
+              var d = event.Get("http.duration");
+              if (d) {
+                event.Put("http.duration_ms", parseFloat(d) * 1000);
+              }
+            }
+
+      # Agregar severidad según código HTTP
+      - add_fields:
+          when:
+            range:
+              http.status:
+                gte: 500
+          target: ''
+          fields:
+            severity: error
+
+      - add_fields:
+          when:
+            range:
+              http.status:
+                gte: 400
+                lt: 500
+          target: ''
+          fields:
+            severity: warning
+
+      - add_fields:
+          when:
+            range:
+              http.status:
+                lt: 400
+          target: ''
+          fields:
+            severity: info    
 
 # --------- Output a Logstash ----------
 output.logstash:
-  hosts: {{ logstash_hosts | to_json }}
+  hosts: ["10.20.30.60:5044"]
 
-# --------- Logging local de Filebeat (útil al debug) ----------
-
+# --------- Logging local ----------
 logging.to_files: true
 logging.files:
   path: /var/log/filebeat
   name: filebeat
-  keepfiles: 7
-  permissions: 0644
 logging.level: info
