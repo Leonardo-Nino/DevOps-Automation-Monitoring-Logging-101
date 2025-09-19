@@ -16,16 +16,13 @@
   hosts: webservers
   become: true
   roles:
-    - cAdvisor
-    - webserver
+    - filebeat
 
 - name: Configure load balancer Server
   hosts: loadbalancer
   become: true
   roles:
-    - loadbalancer
-    - cAdvisor
-    - netdata
+    - filebeat
 
 - name: Configure Jenkins Server
   hosts: jenkins

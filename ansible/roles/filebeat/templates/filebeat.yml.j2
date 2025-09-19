@@ -41,16 +41,16 @@ filebeat.inputs:
     fields_under_root: true
     include_lines: ['error', 'fail', 'warning', 'critical', 'panic', 'emergency']
 
-  # Application logs (stdout/stderr de tu backend Go en Docker)
+  # Application logs (stdout/stderr)
   - type: filestream
     id: app-logs
     paths:
       - /var/lib/docker/containers/*/*-json.log
-    parsers:
-      - ndjson:
-          keys_under_root: true
-          overwrite_keys: true
-          add_error_key: true
+    # parsers:
+    #   - ndjson:
+    #       keys_under_root: true
+    #       overwrite_keys: true
+    #       add_error_key: true
     fields:
       log_type: app
     fields_under_root: true
@@ -60,21 +60,27 @@ filebeat.inputs:
       - drop_event:
           when:
             not:
-              contains:
-                container.name: "backend-backend-1"
+              or:
+                - contains:
+                    container.name: "backend-backend-1"
+                - contains:
+                    container.name: "nginx"
+                - contains:
+                    container.name: "web1-frontend-1"
+                - contains:
+                    container.name: "web2-frontend-1"  
 
-      
 
-  # Docker logs (todos los contenedores)
+  # Docker logs (all containers)
   - type: filestream
     id: docker-logs
     paths:
       - /var/lib/docker/containers/*/*-json.log
-    parsers:
-      - ndjson:
-          keys_under_root: true
-          overwrite_keys: true
-          add_error_key: true
+    # parsers:
+    #   - ndjson:
+    #       keys_under_root: true
+    #       overwrite_keys: true
+    #       add_error_key: true
     fields:
       log_type: docker
     fields_under_root: true
@@ -96,7 +102,7 @@ filebeat.inputs:
           target_prefix: ""
           ignore_failure: true
 
-      # Normalizar duration quitando la 's'
+      # field http.duration to milliseconds
       - script:
           lang: javascript
           source: >
@@ -107,7 +113,7 @@ filebeat.inputs:
               }
             }
 
-      # Agregar severidad según código HTTP
+      # HTTP status code severity
       - add_fields:
           when:
             range:
