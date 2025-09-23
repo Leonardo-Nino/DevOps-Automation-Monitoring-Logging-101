@@ -41,108 +41,34 @@ filebeat.inputs:
     fields_under_root: true
     include_lines: ['error', 'fail', 'warning', 'critical', 'panic', 'emergency']
 
-  # Application logs (stdout/stderr)
-  - type: filestream
-    id: app-logs
-    paths:
-      - /var/lib/docker/containers/*/*-json.log
-    # parsers:
-    #   - ndjson:
-    #       keys_under_root: true
-    #       overwrite_keys: true
-    #       add_error_key: true
-    fields:
-      log_type: app
-    fields_under_root: true
-    processors:
-      - add_docker_metadata:
-          host: "unix:///var/run/docker.sock"
-      - drop_event:
-          when:
-            not:
-              or:
-                - contains:
-                    container.name: "backend-backend-1"
-                - contains:
-                    container.name: "nginx"
-                - contains:
-                    container.name: "web1-frontend-1"
-                - contains:
-                    container.name: "web2-frontend-1"  
-
-
-  # Docker logs (all containers)
-  - type: filestream
+      
+  # Docker logs (all container) 
+  - type: container
     id: docker-logs
     paths:
-      - /var/lib/docker/containers/*/*-json.log
-    # parsers:
-    #   - ndjson:
-    #       keys_under_root: true
-    #       overwrite_keys: true
-    #       add_error_key: true
+      - /var/lib/docker/containers/*/*.log
     fields:
       log_type: docker
     fields_under_root: true
     processors:
       - add_docker_metadata:
           host: "unix:///var/run/docker.sock"
-      # for logs type: Request: GET /metrics from 10.20.30.60:39792 -> 200 (duration: 0.0007)
+          
+      - dissect:
+          tokenizer: "%{ts} Request: %{http.method} %{http.url} -> %{http.status} (%{http.duration}s)"
+          field: "message"
+          target_prefix: ""
+          ignore_failure: true
+
+  
       - dissect:
           tokenizer: "Request: %{http.method} %{http.url} from %{client.ip}:%{client.port} -> %{http.status} (duration: %{http.duration})"
-          field: "log"
+          field: "message"
           target_prefix: ""
-          ignore_failure: true
-
-      # for logs type: 2025/09/18 10:32:07 Request: GET /prometheus -> 200 (0.0010s)
-                                
-      - dissect:
-          tokenizer: "%{ts}Request: %{http.method} %{http.url} -> %{http.status} %{http.duration}"
-          field: "log"
-          target_prefix: ""
-          ignore_failure: true
-
-      # field http.duration to milliseconds
-      - script:
-          lang: javascript
-          source: >
-            function process(event) {
-              var d = event.Get("http.duration");
-              if (d) {
-                event.Put("http.duration_ms", parseFloat(d) * 1000);
-              }
-            }
-
-      # HTTP status code severity
-      - add_fields:
-          when:
-            range:
-              http.status:
-                gte: 500
-          target: ''
-          fields:
-            severity: error
-
-      - add_fields:
-          when:
-            range:
-              http.status:
-                gte: 400
-                lt: 500
-          target: ''
-          fields:
-            severity: warning
-
-      - add_fields:
-          when:
-            range:
-              http.status:
-                lt: 400
-          target: ''
-          fields:
-            severity: info    
+          ignore_failure: true       
 
 # --------- Output a Logstash ----------
+
 output.logstash:
   hosts: ["10.20.30.60:5044"]
 
@@ -152,3 +78,6 @@ logging.files:
   path: /var/log/filebeat
   name: filebeat
 logging.level: info
+
+
+
