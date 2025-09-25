@@ -2,7 +2,7 @@
 
 ## Introduction & Architecture
 
-This project is a continuation of [Server Sorcery 101](server_sorcery_README.md), building upon the secure virtual infrastructure previously established. While the previous project focused on security hardening and network setup, Infrastructure Insight adds containerized application deployment and monitoring capabilities.
+This project is a continuation of [Server Sorcery 101](1-server_sorcery_readme.md), building upon the secure virtual infrastructure previously established. While the previous project focused on security hardening and network setup, Infrastructure Insight adds containerized application deployment and monitoring capabilities.
 
 The infrastructure has been extended with a backup server and implemented a complete containerized application stack with load balancing algorithms.
 
@@ -30,21 +30,26 @@ The infrastructure has been extended with a backup server and implemented a comp
 ## Key Concepts
 
 ### Containerization
+
 Containers package applications with all dependencies into lightweight, portable units. Unlike VMs that virtualize entire operating systems, containers share the host OS kernel while isolating applications.
 
 **Benefits:**
+
 - Consistent environments across development and production
 - Fast startup times and resource efficiency
 - Easy scaling and deployment
 - Simplified dependency management
 
 ### Application Architecture
+
 The diagnostic application uses a microservices approach:
+
 - **Backend (Go)**: Collects system metrics via REST API
 - **Frontend (HTML/JS)**: Displays metrics in a user-friendly dashboard
 - **Load Balancer**: Distributes traffic across frontend instances
 
 ### Load Balancing
+
 Distributes incoming traffic across multiple servers to prevent overload and ensure high availability. This implementation includes three algorithms accessible via different routes.
 
 ## Phase 1: Prepare Servers for Containerization
@@ -52,7 +57,8 @@ Distributes incoming traffic across multiple servers to prevent overload and ens
 **Concept**: Install Docker across all servers and configure networking for container communication.
 
 **Install Docker Engine on all VMs**
- ```bash  
+
+```bash
 # Connect to each server
 ssh devops@<server-ip>  # Using your secured SSH connection
 
@@ -82,14 +88,18 @@ sudo systemctl enable docker
 sudo docker --version
 sudo docker run hello-world
 ```
+
 **Configure Docker networking with custom bridge networks**
+
 ```bash
 # Create a custom Docker network for your applications
 docker network create --driver bridge app-network
 # Verify network creation
 docker network ls
 ```
+
 **Update firewall rules for container traffic**
+
 ```bash
 # Add devops user to docker group
 sudo usermod -aG docker devops
@@ -105,12 +115,14 @@ docker run hello-world
 
 **Concept**: Build a diagnostic application that displays real-time system metrics.
 
-**Backend (Go)**: 
+**Backend (Go)**:
+
 - Collects CPU, memory, disk usage, and system information
 - Provides `/metrics` endpoint with JSON responses
 - Uses `gopsutil` library for system data collection
 
 **Frontend (HTML/JS)**:
+
 - Responsive dashboard displaying server metrics
 - Real-time updates every 30 seconds
 - Progress bars and detailed information cards
@@ -120,11 +132,13 @@ docker run hello-world
 **Concept**: Package applications into Docker containers for consistent deployment.
 
 **Backend Container**:
+
 - Multi-stage Dockerfile using Go alpine image
 - Exposes port 8000 for API access
 - Minimal Alpine Linux base for security
 
 **Frontend Container**:
+
 - Nginx alpine image serving static files
 - Exposes port 80 for web traffic
 - Contains HTML, CSS, and JavaScript files
@@ -141,11 +155,13 @@ docker-compose up -d
 **Concept**: Deploy containers across the infrastructure and configure load balancing.
 
 **Deployment Strategy**:
+
 - Backend container on Application Server (192.168.33.20:8000)
 - Frontend containers on Web Servers (192.168.33.31:80, 192.168.33.32:80)
 - Load balancer distributes traffic between web servers
 
 **Load Balancer Configuration**:
+
 - Nginx reverse proxy with upstream server pools
 - Health checks and proper header forwarding
 - Multiple algorithm implementations
@@ -155,6 +171,7 @@ docker-compose up -d
 **Concept**: Automated backup system for application data and configurations.
 
 **Backup Strategy**:
+
 - Weekly full backups of `/home/devops` and `/etc` directories
 - Individual server backups with rsync and SSH
 - Compressed archives with date stamps
@@ -173,16 +190,19 @@ tar -tzf /home/devops/backups/loadbalancer_weekly_backup_2025-06-05.tar.gz | hea
 **Concept**: Implement different traffic distribution strategies for various use cases.
 
 ### Round Robin (Default - `/`)
+
 **How it works**: Distributes requests sequentially across servers
 **Use case**: When servers have similar capacity
 **Access**: `http://192.168.33.10/`
 
 ### Weighted Round Robin (`/weighted`)
+
 **How it works**: Distributes based on server weights (3:1 ratio)
 **Use case**: When servers have different capabilities
 **Access**: `http://192.168.33.10/weighted`
 
 ### Least Connections (`/leastconn`)
+
 **How it works**: Routes to server with fewest active connections
 **Use case**: For applications with varying request processing times
 **Access**: `http://192.168.33.10/leastconn`
@@ -219,8 +239,6 @@ infrastructure-insight/
 - **Weighted Load Balancing**: `http://192.168.33.10/weighted`
 - **Least Connections**: `http://192.168.33.10/leastconn`
 - **Backend API**: `http://192.168.33.20:8000/metrics`
-
-
 
 ## Contributors
 
