@@ -1,3 +1,12 @@
-# Declare only on pipeline run .conf from conf.d
+{# # Declare only on pipeline run .conf from conf.d
 - pipeline.id: main
-  path.config: "/etc/logstash/conf.d/*.conf"
+  path.config: "/etc/logstash/conf.d/*.conf" #}
+
+
+  # Main Pipeline for  Filebeat / Docker / System logs
+- pipeline.id: beats-pipeline
+  path.config: "/etc/logstash/conf.d/00-beats-to-es.conf"
+
+# Pipeline  for cluster health monitoring
+- pipeline.id: cluster-health-pipeline
+  path.config: "/etc/logstash/conf.d/cluster-health.conf"

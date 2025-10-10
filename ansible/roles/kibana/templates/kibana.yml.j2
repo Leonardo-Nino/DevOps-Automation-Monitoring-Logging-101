@@ -24,3 +24,7 @@ i18n.locale: "{{ kibana_locale | default('en') }}"
 {{ key }}: {{ val | to_nice_yaml(indent=0) | trim }}
 {% endfor %}
 {% endif %}
+
+xpack.encryptedSavedObjects.encryptionKey: "VJ0rmVjP%hzQ9W7nFwG2T1ZbE8kLx@a#"
+xpack.security.encryptionKey: "kQ7#Xp9zA2d$Vj4cN6sB1!UyPfLmHr3*"
+xpack.reporting.encryptionKey: "tZ8fC$1jN3qX!vH7rM5sW9eR0kL2g#p@"
