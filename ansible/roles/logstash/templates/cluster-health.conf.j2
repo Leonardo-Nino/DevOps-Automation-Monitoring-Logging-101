@@ -1,0 +1,32 @@
+input {
+  http_poller {
+    urls => {
+      cluster_health => {
+        method => get
+        url => "http://10.20.30.60:9200/_cluster/health"
+        headers => {
+          Accept => "application/json"
+        }
+      }
+    }
+    request_timeout => 30
+    schedule => { every => "60s" } 
+    codec => "json"
+    metadata_target => "http_poller_metadata"
+  }
+}
+
+filter {
+  mutate {
+    add_field => {
+      "log_type" => "cluster_health"
+    }
+  }
+}
+
+output {
+  elasticsearch {
+    hosts    => ["http://10.20.30.60:9200"]
+    index    => "cluster-health-%{+YYYY-MM.dd}"
+  }
+}
