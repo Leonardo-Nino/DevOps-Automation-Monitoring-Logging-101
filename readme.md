@@ -141,6 +141,20 @@ Automation_Alchemy/
 ├── *.md # Documentation
 ```
 
+
 ## Access Points
 
 - **Application Dashboard**: `http://10.20.30.10/` (Round Robin)
+- **Weighted Load Balancing**: `http://10.20.30.10/weighted`
+- **Least Connections**: `http://10.20.30.10/leastconn`
+- **Backend API**: `http://10.20.30.20:8000/metrics`
+- **Jenkins**: `http://10.20.30.50:8089/`
+- **Bonus netdata monitoring tool:** `http://10.20.30.10:19999/` (Netdata)
+- **Grafana metrics visualization & alerts**	`http://10.20.30.60:3000`
+- **Prometheus raw metrics exploration**	`http://10.20.30.60:9090`
+- **Kibana log visualization & search**	`http://10.20.30.60:5601`
+- **Elasticsearch API Cluster status & index queries** `http://10.20.30.60:9200`
+
+## Contributors
+
+- [Leonardo Niño](https://gitea.koodsisu.fi/leonardonino)
