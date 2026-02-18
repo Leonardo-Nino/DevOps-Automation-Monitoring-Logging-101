@@ -1,4 +1,4 @@
-# Sherlock Logs ️ – Monitoring & Logging
+# Monitoring & Logging
 
 ## Overview
 
@@ -105,7 +105,7 @@ Logging enables deep visibility into system and application behavior over time.
 
 ###### Netdata Monitoring Dashboard
 
- Access real-time system monitoring and performance insights for the infrastructure using Netdata:
+Access real-time system monitoring and performance insights for the infrastructure using Netdata:
 
 - URL: http://10.20.30.10:19999/
 - Server: Load Balancer (10.20.30.10)
@@ -141,7 +141,6 @@ Automation_Alchemy/
 ├── *.md # Documentation
 ```
 
-
 ## Access Points
 
 - **Application Dashboard**: `http://10.20.30.10/` (Round Robin)
@@ -150,9 +149,9 @@ Automation_Alchemy/
 - **Backend API**: `http://10.20.30.20:8000/metrics`
 - **Jenkins**: `http://10.20.30.50:8089/`
 - **Bonus netdata monitoring tool:** `http://10.20.30.10:19999/` (Netdata)
-- **Grafana metrics visualization & alerts**	`http://10.20.30.60:3000`
-- **Prometheus raw metrics exploration**	`http://10.20.30.60:9090`
-- **Kibana log visualization & search**	`http://10.20.30.60:5601`
+- **Grafana metrics visualization & alerts** `http://10.20.30.60:3000`
+- **Prometheus raw metrics exploration** `http://10.20.30.60:9090`
+- **Kibana log visualization & search** `http://10.20.30.60:5601`
 - **Elasticsearch API Cluster status & index queries** `http://10.20.30.60:9200`
 
 ## Contributors

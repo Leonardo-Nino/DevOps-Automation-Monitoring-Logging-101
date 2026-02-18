@@ -1,4 +1,4 @@
-# Server Sorcery 101 🧙‍♂️
+# Server 101
 
 ## Introduction & Architecture
 
@@ -491,7 +491,7 @@ Configuration:
 
 ```
 [Interface]
-Address = 10.8.0.1/24    # VPN IP address   
+Address = 10.8.0.1/24    # VPN IP address
 ListenPort = 51820       # WireGuard port
 PrivateKey = ${PRIVATE_KEY}
 
@@ -516,7 +516,7 @@ AllowedIPs = 10.8.0.4/32
 
 ```
 [Interface]
-Address = 10.8.0.2/24    # VPN IP address  10.8.0.3/24 (w1) 10.8.0.4/24(w2) 
+Address = 10.8.0.2/24    # VPN IP address  10.8.0.3/24 (w1) 10.8.0.4/24(w2)
 PrivateKey = ${PRIVATE_KEY}
 
 [Peer]
@@ -551,26 +551,25 @@ ping -c 3 10.8.0.4  # webserver2
 ## Security Measures Summary
 
 1. **Access Control**
-
    - Non-root admin user (devops)
    - SSH key authentication only
    - Root login disabled
    - SSH protocol v2 only
    - Restricted user access (AllowUsers)
-2. **Network Security**
 
+2. **Network Security**
    - UFW firewall with restrictive rules
    - Default deny policy
    - Service-specific access rules
    - WireGuard VPN for encrypted communication
-3. **System Hardening**
 
+3. **System Hardening**
    - Automatic security updates
    - Secure file permissions (umask 027)
    - Unused network interfaces disabled
    - Fail2Ban for intrusion prevention
-4. **Monitoring**
 
+4. **Monitoring**
    - Netdata for real-time performance monitoring
    - System logs for security events
    - Failed login attempt tracking
